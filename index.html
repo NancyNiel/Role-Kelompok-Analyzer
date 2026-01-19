@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Kelompok Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        /* Reset dan variabel CSS */
+        :root {
+            /* Warna untuk setiap role */
+            --leader-color: #4361ee;
+            --planner-color: #06d6a0;
+            --executor-color: #ff9e00;
+            --supporter-color: #ef476f;
+            --creative-color: #7209b7;
+            --analyzer-color: #9d4edd;
+            --mediator-color: #ff8fab;
+            
+            /* Warna umum */
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --light-text: #6c757d;
+            --border-radius: 20px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            
+            /* Warna gradient untuk mini-game - DIUBAH! */
+            --game-gradient: linear-gradient(135deg, #6EE7B7 0%, #3B82F6 100%);
+            --game-dark: #3B82F6;
+            --game-light: #6EE7B7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        /* ============================= */
+        /* MINI-GAME - WARNANYA DIUBAH! */
+        /* ============================= */
+        #game-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .game-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.2rem;
+            color: var(--game-dark);
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 0 rgba(59, 130, 246, 0.15);
+            letter-spacing: 1px;
+            background: var(--game-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .sleeping-friend {
+            width: 220px;
+            height: 220px;
+            margin: 20px auto 30px;
+            position: relative;
+        }
+        
+        .friend-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.25);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        
+        .friend-image:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+        
+        .sleep-effect {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 3.5rem;
+            animation: floatZzz 2s infinite ease-in-out;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+            z-index: 10;
+            color: var(--game-dark);
+        }
+        
+        @keyframes floatZzz {
+            0%, 100% { 
+                transform: translateY(0) rotate(-5deg) scale(1); 
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translateY(-15px) rotate(5deg) scale(1.1); 
+                opacity: 1;
+            }
+        }
+        
+        .game-message {
+            font-size: 1.6rem;
+            color: #5a5a5a;
+            margin: 10px 0 30px;
+            min-height: 40px;
+            font-weight: 600;
+            padding: 0 20px;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+        
+        .game-progress-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50px;
+            overflow: hidden;
+            height: 28px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+        
+        .game-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--game-gradient);
+            border-radius: 50px;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.4) 50%,
+                transparent 70%
+            );
+            animation: shine 2s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .click-button {
+            background: var(--game-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 22px 60px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 15px 0;
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.35);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .click-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.7s;
+        }
+        
+        .click-button:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.5);
+        }
+        
+        .click-button:hover::before {
+            left: 100%;
+        }
+        
+        .click-button:active {
+            transform: translateY(-2px) scale(0.98);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .enter-button {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 20px 55px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 25px 0;
+            box-shadow: 0 15px 30px rgba(67, 233, 123, 0.35);
+            transition: all 0.3s ease;
+            display: none;
+            animation: pulseSuccess 1.2s infinite;
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1.5px;
+        }
+        
+        @keyframes pulseSuccess {
+            0% { 
+                transform: scale(1); 
+                box-shadow: 0 15px 30px rgba(67, 233, 123, 0.35);
+            }
+            50% { 
+                transform: scale(1.08); 
+                box-shadow: 0 20px 40px rgba(67, 233, 123, 0.5);
+            }
+            100% { 
+                transform: scale(1); 
+                box-shadow: 0 15px 30px rgba(67, 233, 123, 0.35);
+            }
+        }
+        
+        .enter-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(67, 233, 123, 0.5);
+        }
+        
+        .click-counter {
+            font-size: 1.8rem;
+            color: var(--game-dark);
+            font-weight: 700;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 25px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            display: inline-block;
+        }
+        
+        /* ============================= */
+        /* WEBSITE UTAMA - PERBAIKI POSISI */
+        /* ============================= */
+        
+        /* Header styling - DI TENGAH */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px 20px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            color: var(--secondary-color);
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 0.5px;
+            text-align: center;
+            max-width: 100%;
+        }
+        
+        .subtitle {
+            color: var(--light-text);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+            text-align: center;
+        }
+        
+        /* Welcome section dengan foto teman - FIX DI TENGAH */
+        .welcome-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 50px;
+            text-align: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        
+        .friend-photo-container {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 25px;
+            border: 8px solid white;
+            box-shadow: var(--box-shadow);
+            position: relative;
+            transition: all 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .friend-photo-container:hover {
+            transform: rotate(5deg) scale(1.05);
+            box-shadow: 0 25px 50px rgba(67, 97, 238, 0.2);
+        }
+        
+        .friend-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+        
+        .friend-quote {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--primary-color);
+            margin: 0 auto 15px;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.08), rgba(58, 12, 163, 0.05));
+            border-radius: var(--border-radius);
+            max-width: 650px;
+            position: relative;
+            border-left: 5px solid var(--primary-color);
+            line-height: 1.8;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .friend-quote::before {
+            content: '"';
+            font-size: 4rem;
+            color: rgba(67, 97, 238, 0.2);
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-family: Georgia, serif;
+        }
+        
+        .friend-quote::after {
+            content: '"';
+            font-size: 4rem;
+            color: rgba(67, 97, 238, 0.2);
+            position: absolute;
+            bottom: -30px;
+            right: 20px;
+            font-family: Georgia, serif;
+        }
+        
+        .friend-name-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .friend-name {
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+        
+        .friend-role {
+            color: var(--light-text);
+            font-size: 1rem;
+            padding: 5px 15px;
+            background: rgba(67, 97, 238, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        /* Halaman styling */
+        .page {
+            display: none;
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 45px;
+            margin-bottom: 40px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .page.active {
+            display: block;
+            animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Form input styling - DI TENGAH */
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        label {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            max-width: 450px;
+            padding: 18px 25px;
+            border: 3px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            font-size: 1.2rem;
+            margin: 0 auto 30px;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            background: rgba(248, 249, 250, 0.8);
+            display: block;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.2);
+            background: white;
+        }
+        
+        /* Tombol styling */
+        .btn {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:hover::after {
+            left: 100%;
+        }
+        
+        .btn:active {
+            transform: translateY(-2px);
+        }
+        
+        /* Quiz styling - IMPROVED */
+        .question-container {
+            margin-bottom: 40px;
+            width: 100%;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 45px;
+            margin-right: 15px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            line-height: 1.8;
+            display: inline-block;
+            width: calc(100% - 60px);
+            vertical-align: top;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option {
+            background: linear-gradient(135deg, rgba(248, 249, 250, 0.8), rgba(233, 236, 239, 0.6));
+            border: 3px solid transparent;
+            border-radius: var(--border-radius);
+            padding: 22px 25px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+        }
+        
+        .option:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--primary-color);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.15);
+        }
+        
+        .option.selected {
+            background: rgba(67, 97, 238, 0.1);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.2);
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #e9ecef, #dee2e6);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .option.selected .option-letter {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .option-text {
+            font-size: 1.1rem;
+            z-index: 1;
+            position: relative;
+            font-weight: 500;
+        }
+        
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            width: 100%;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(90deg, #6c757d, #495057);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 12px 25px rgba(108, 117, 125, 0.4);
+        }
+        
+        /* Progress bar styling */
+        .progress-container {
+            margin-bottom: 40px;
+            width: 100%;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Halaman hasil styling */
+        .result-header {
+            text-align: center;
+            margin-bottom: 50px;
+            width: 100%;
+        }
+        
+        .greeting {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .result-role-container {
+            perspective: 1000px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .result-role {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            padding: 25px 40px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            display: inline-block;
+            transform-style: preserve-3d;
+            animation: roleReveal 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+            transform: rotateY(90deg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border: 5px solid;
+            letter-spacing: 2px;
+            font-family: 'Fredoka One', cursive;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+        }
+        
+        @keyframes roleReveal {
+            0% { opacity: 0; transform: rotateY(90deg) scale(0.5); }
+            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+        
+        /* Warna UNIK untuk setiap role dengan gradient kreatif */
+        .role-leader {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3, #7209b7);
+            border-color: #3a0ca3;
+            color: white;
+        }
+        
+        .role-planner {
+            background: linear-gradient(135deg, #06d6a0, #0db39e, #04a777);
+            border-color: #0db39e;
+            color: white;
+        }
+        
+        .role-executor {
+            background: linear-gradient(135deg, #ff9e00, #ff9100, #ff8500);
+            border-color: #ff9100;
+            color: white;
+        }
+        
+        .role-supporter {
+            background: linear-gradient(135deg, #ef476f, #e63946, #d00000);
+            border-color: #e63946;
+            color: white;
+        }
+        
+        .role-creative {
+            background: linear-gradient(135deg, #7209b7, #560bad, #480ca8);
+            border-color: #560bad;
+            color: white;
+        }
+        
+        .role-analyzer {
+            background: linear-gradient(135deg, #9d4edd, #7b2cbf, #5a189a);
+            border-color: #7b2cbf;
+            color: white;
+        }
+        
+        .role-mediator {
+            background: linear-gradient(135deg, #ff8fab, #ff7aa2, #ff5d8f);
+            border-color: #ff7aa2;
+            color: white;
+        }
+        
+        .role-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        .role-description {
+            font-size: 1.2rem;
+            line-height: 1.9;
+            color: var(--text-color);
+            margin-bottom: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(248, 249, 250, 0.9), rgba(233, 236, 239, 0.7));
+            border-radius: var(--border-radius);
+            border-left: 8px solid;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        
+        .role-leader + .role-description { border-left-color: #4361ee; }
+        .role-planner + .role-description { border-left-color: #06d6a0; }
+        .role-executor + .role-description { border-left-color: #ff9e00; }
+        .role-supporter + .role-description { border-left-color: #ef476f; }
+        .role-creative + .role-description { border-left-color: #7209b7; }
+        .role-analyzer + .role-description { border-left-color: #9d4edd; }
+        .role-mediator + .role-description { border-left-color: #ff8fab; }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            width: 100%;
+        }
+        
+        /* Daftar hasil peserta styling */
+        .results-list {
+            margin-top: 60px;
+            width: 100%;
+        }
+        
+        .results-title {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .results-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+        
+        .participants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .participant-card {
+            background: linear-gradient(135deg, white, #f8f9fa);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-top: 6px solid;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .participant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .participant-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .participant-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .participant-role {
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 1rem;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* Footer styling */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: var(--light-text);
+            font-size: 1rem;
+            padding-top: 25px;
+            border-top: 2px solid rgba(233, 236, 239, 0.8);
+            width: 100%;
+        }
+        
+        /* Responsif untuk layar kecil */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .sleeping-friend {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .game-message {
+                font-size: 1.4rem;
+                padding: 0 15px;
+            }
+            
+            .click-button, .enter-button {
+                padding: 18px 40px;
+                font-size: 1.4rem;
+            }
+            
+            .page {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .friend-photo-container {
+                width: 170px;
+                height: 170px;
+            }
+            
+            .friend-quote {
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .result-role {
+                font-size: 2.2rem;
+                padding: 20px;
+            }
+            
+            .quiz-navigation {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .participants-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animasi confetti untuk hasil */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background-color: #f00;
+            top: 0;
+            opacity: 0;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        @keyframes confettiRain {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(1000px) rotate(720deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============================= -->
+        <!-- HALAMAN MINI-GAME (WARNA BARU) -->
+        <!-- ============================= -->
+        <section id="game-page" class="page active">
+            <h1 class="game-title">BANGUNIN MAWAR! 💤</h1>
+            
+            <div class="sleeping-friend">
+                <!-- FOTO TEMAN TIDUR (BULAT) -->
+                <img id="friend-sleeping-img" class="friend-image" src="fotomawar.jpeg" alt="Mawar Lagi Tidur">
+                <div class="sleep-effect">💤💤</div>
+            </div>
+            
+            <div class="game-message" id="game-message">
+                Ciyus nih dia lagi bobok cantik 😴
+            </div>
+            
+            <div class="game-progress-container">
+                <div class="game-progress-bar" id="game-progress-bar"></div>
+            </div>
+            
+            <button class="click-button" id="click-button">
+                👆 BANGUNIN! 👆
+            </button>
+            
+            <button class="enter-button" id="enter-button">
+                🎉 YUK MULAI! 🎉
+            </button>
+            
+            <div class="click-counter" id="click-counter">
+                Klik: 0/20
+            </div>
+        </section>
+        
+        <!-- ============================= -->
+        <!-- WEBSITE UTAMA - SEMUA DI TENGAH -->
+        <!-- ============================= -->
+        
+        <!-- Header -->
+        <header id="main-header" style="display: none;">
+            <h1>ROLE KELOMPOK ANALYZER</h1>
+            <p class="subtitle">Temukan peran alami Anda dalam kerja kelompok! Jawab 8 pertanyaan sederhana dan dapatkan analisis mendalam tentang kontribusi terbaik Anda.</p>
+        </header>
+        
+        <!-- Welcome Section dengan Foto Teman - SEMUA DI TENGAH -->
+        <section class="welcome-section" id="welcome-section" style="display: none;">
+            <div class="friend-photo-container">
+                <!-- FOTO TEMAN BANGUN (BULAT) -->
+                <img id="friend-awake-img" class="friend-photo" src="fotomawar2.jpeg" alt="Mawar Sudah Bangun">
+            </div>
+            <div class="friend-quote" id="friend-quote">
+                "Hah? Eh iya sorry dorang, tadi ketiduran 😅. Makasih udah dibangunin! hayyu kita mulai presentasinya, aku penasaran nih kamu tipe anggota kelompok yang mana!"
+            </div>
+            <div class="friend-name-container">
+                <div class="friend-name" id="friend-name">Host Mawar</div>
+                <div class="friend-role">Artis XII-J & Tiktoker Follower 2jt </div>
+            </div>
+        </section>
+        
+        <!-- Halaman Input Nama -->
+        <section id="input-page" class="page">
+            <div class="input-container">
+                <label for="user-name">Siapa namamu dorang?</label>
+                <input type="text" id="user-name" placeholder="Masukkan nama kamu di sini...">
+                <button id="start-btn" class="btn">MULAI ANALISIS ROLE!</button>
+            </div>
+        </section>
+        
+        <!-- Halaman Quiz -->
+        <section id="quiz-page" class="page">
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progress Quiz</span>
+                    <span id="progress-text">Pertanyaan 1 dari 8</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="question-container">
+                <div id="question-number" class="question-number">1</div>
+                <h2 id="question-text" class="question-text">Pertanyaan akan muncul di sini</h2>
+                
+                <div id="options-container" class="options-container">
+                    <!-- Opsi jawaban akan di-generate oleh JavaScript -->
+                </div>
+            </div>
+            
+            <div class="quiz-navigation">
+                <button id="prev-btn" class="btn btn-secondary">⬅ Kembali</button>
+                <button id="next-btn" class="btn">Lanjut ➡</button>
+            </div>
+        </section>
+        
+        <!-- Halaman Hasil -->
+        <section id="result-page" class="page">
+            <div class="result-header">
+                <h2 id="greeting" class="greeting">Halo, [Nama]!</h2>
+                <div class="result-role-container">
+                    <div id="result-role" class="result-role">
+                        <!-- Role akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <p id="role-description" class="role-description">
+                Deskripsi role akan muncul di sini.
+            </p>
+            
+            <div class="action-buttons">
+                <button id="restart-btn" class="btn">🔄 Ulang Quiz</button>
+                <button id="show-all-btn" class="btn btn-secondary">👥 Lihat Semua Hasil</button>
+            </div>
+            
+            <!-- Daftar Hasil Peserta -->
+            <div id="results-list" class="results-list">
+                <h3 class="results-title">Hasil Teman-Teman Lainnya</h3>
+                <div id="participants-grid" class="participants-grid">
+                    <!-- Daftar peserta akan di-generate oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer id="main-footer" style="display: none;">
+            <p>© 2023 Role Kelompok Analyzer | Dengan semangat dari Mawar dan teman-teman! 😄</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">"Setiap orang punya peran unik dalam kelompok. Temukan milikmu dan berkontribusilah maksimal!"</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================
+        // KODE UNTUK MINI-GAME (WARNA BARU)
+        // ============================================
+        let clickCount = 0;
+        const maxClicks = 20;
+        const gameMessages = [
+            "Ciyus nih dia lagi bobok cantik 😴",
+            "Ayo dikit lagi... masih ngantuk nih!",
+            "Woy Mawar, bangun! Presentasi nih!",
+            "Dia mulai bergerak! Tinggal sedikit!",
+            "Hampir bangun! Semangat kliknya!",
+            "YES! AKHIRNYA BANGUN JUGA! 🎉"
+        ];
+        
+        // Elemen game
+        const gamePage = document.getElementById('game-page');
+        const clickButton = document.getElementById('click-button');
+        const enterButton = document.getElementById('enter-button');
+        const gameProgressBar = document.getElementById('game-progress-bar');
+        const clickCounter = document.getElementById('click-counter');
+        const gameMessage = document.getElementById('game-message');
+        const friendSleepingImg = document.getElementById('friend-sleeping-img');
+        
+        // Elemen website utama
+        const mainHeader = document.getElementById('main-header');
+        const welcomeSection = document.getElementById('welcome-section');
+        const mainFooter = document.getElementById('main-footer');
+        const friendAwakeImg = document.getElementById('friend-awake-img');
+        const friendQuote = document.getElementById('friend-quote');
+        const friendName = document.getElementById('friend-name');
+        
+        // Fungsi untuk menangani klik pada game
+        function handleGameClick() {
+            clickCount++;
+            
+            // Update progress bar
+            const progressPercentage = (clickCount / maxClicks) * 100;
+            gameProgressBar.style.width = `${progressPercentage}%`;
+            
+            // Update counter
+            clickCounter.textContent = `Klik: ${clickCount}/${maxClicks}`;
+            
+            // Update pesan berdasarkan progress
+            let messageIndex = Math.floor((clickCount / maxClicks) * (gameMessages.length - 1));
+            gameMessage.textContent = gameMessages[messageIndex];
+            
+            // Animasi tombol
+            clickButton.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                clickButton.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Efek pada gambar (ubah brightness berdasarkan progress)
+            const brightness = 100 - (progressPercentage / 2);
+            const scale = 1 + (progressPercentage / 300);
+            friendSleepingImg.style.filter = `brightness(${brightness}%)`;
+            friendSleepingImg.style.transform = `scale(${scale})`;
+            
+            // Jika sudah mencapai max clicks
+            if (clickCount >= maxClicks) {
+                clickButton.style.display = 'none';
+                enterButton.style.display = 'block';
+                gameMessage.textContent = gameMessages[gameMessages.length - 1];
+                
+                // Animasi gambar bangun
+                friendSleepingImg.style.filter = 'brightness(100%)';
+                friendSleepingImg.style.transform = 'scale(1.1) rotate(10deg)';
+                setTimeout(() => {
+                    friendSleepingImg.style.transform = 'scale(1.1) rotate(-10deg)';
+                }, 200);
+                setTimeout(() => {
+                    friendSleepingImg.style.transform = 'scale(1.1) rotate(0deg)';
+                }, 400);
+            }
+        }
+        
+        // Fungsi untuk masuk ke website utama
+        function enterMainWebsite() {
+            // Animasi keluar game
+            gamePage.style.opacity = '0';
+            gamePage.style.transform = 'translateY(-50px)';
+            
+            setTimeout(() => {
+                // Sembunyikan game
+                gamePage.style.display = 'none';
+                
+                // Tampilkan website utama
+                mainHeader.style.display = 'block';
+                welcomeSection.style.display = 'flex';
+                mainFooter.style.display = 'block';
+                
+                // Tampilkan halaman input
+                changePage('input-page');
+                
+                // Animasi masuk website utama
+                mainHeader.style.animation = 'slideUp 0.8s ease';
+                welcomeSection.style.animation = 'slideUp 1s ease 0.2s both';
+            }, 500);
+        }
+        
+        // Event listeners untuk game
+        clickButton.addEventListener('click', handleGameClick);
+        enterButton.addEventListener('click', enterMainWebsite);
+        
+        // Klik gambar juga bisa membangunkan
+        friendSleepingImg.addEventListener('click', handleGameClick);
+        
+        // ============================================
+        // KODE UNTUK WEBSITE UTAMA (DENGAN 8 PERTANYAAN)
+        // ============================================
+        
+        // Data untuk quiz - 8 PERTANYAAN BARU!
+        const quizData = [
+            {
+                question: "Ketika kelompok mendapat tugas baru, reaksi pertama Anda biasanya:",
+                options: [
+                    { text: "Mengambil inisiatif untuk memimpin pembahasan", role: "Leader" },
+                    { text: "Langsung memikirkan langkah-langkah dan timeline", role: "Planner" },
+                    { text: "Bertanya tentang detail tugas dan mulai mengerjakan", role: "Executor" },
+                    { text: "Mengajak diskusi dan mendengar ide semua anggota", role: "Supporter" }
+                ]
+            },
+            {
+                question: "Dalam brainstorming ide, Anda lebih sering:",
+                options: [
+                    { text: "Memandu diskusi ke arah yang produktif", role: "Leader" },
+                    { text: "Menganalisis feasibilitas setiap ide yang muncul", role: "Analyzer" },
+                    { text: "Mengusulkan pendekatan yang tidak biasa dan kreatif", role: "Creative" },
+                    { text: "Mendorong anggota yang pendiam untuk berbicara", role: "Supporter" }
+                ]
+            },
+            {
+                question: "Ketika ada konflik dalam kelompok, Anda cenderung:",
+                options: [
+                    { text: "Mengambil keputusan untuk menyelesaikannya", role: "Leader" },
+                    { text: "Mencari akar masalah dan solusi logis", role: "Analyzer" },
+                    { text: "Menjadi penengah dan mencari kompromi", role: "Mediator" },
+                    { text: "Menjaga suasana tetap positif dan supportive", role: "Supporter" }
+                ]
+            },
+            {
+                question: "Menjelang deadline, fokus utama Anda adalah:",
+                options: [
+                    { text: "Memastikan semua bagian selesai tepat waktu", role: "Leader" },
+                    { text: "Memeriksa dan memperbaiki detail-detail kecil", role: "Planner" },
+                    { text: "Menyelesaikan bagian Anda dengan sempurna", role: "Executor" },
+                    { text: "Membantu anggota yang masih kesulitan", role: "Supporter" }
+                ]
+            },
+            {
+                question: "Ketika presentasi kelompok, Anda paling nyaman:",
+                options: [
+                    { text: "Menjadi presenter utama yang memandu jalannya presentasi", role: "Leader" },
+                    { text: "Menyiapkan slide dan materi presentasi yang terstruktur", role: "Planner" },
+                    { text: "Mendemonstrasikan hasil kerja atau produk", role: "Executor" },
+                    { text: "Memberikan ide visual dan kreatif untuk presentasi", role: "Creative" }
+                ]
+            },
+            {
+                question: "Kekuatan terbesar Anda dalam kelompok adalah:",
+                options: [
+                    { text: "Kemampuan memimpin dan mengambil keputusan", role: "Leader" },
+                    { text: "Kemampuan merencanakan dan mengorganisir", role: "Planner" },
+                    { text: "Konsistensi dan ketelitian dalam eksekusi", role: "Executor" },
+                    { text: "Kemampuan berpikir out-of-the-box", role: "Creative" }
+                ]
+            },
+            {
+                question: "Ketika ada anggota yang kesulitan, Anda biasanya:",
+                options: [
+                    { text: "Memberikan arahan dan strategi penyelesaian", role: "Leader" },
+                    { text: "Membantu menganalisis masalahnya", role: "Analyzer" },
+                    { text: "Langsung membantu menyelesaikan masalahnya", role: "Executor" },
+                    { text: "Memberikan dukungan moral dan semangat", role: "Supporter" }
+                ]
+            },
+            {
+                question: "Kontribusi apa yang paling Anda banggakan?",
+                options: [
+                    { text: "Membawa kelompok mencapai tujuan bersama", role: "Leader" },
+                    { text: "Membuat rencana yang efisien dan efektif", role: "Planner" },
+                    { text: "Menyelesaikan tugas dengan hasil terbaik", role: "Executor" },
+                    { text: "Memberikan ide yang benar-benar unik dan fresh", role: "Creative" }
+                ]
+            }
+        ];
+
+        // Deskripsi untuk setiap role - DIPERBARUI
+        const roleDescriptions = {
+            Leader: "Anda adalah natural leader! Kemampuan Anda memimpin, mengambil keputusan, dan memotivasi tim adalah aset berharga. Anda pandai melihat gambaran besar dan mengarahkan kelompok ke tujuan bersama. Tim butuh sosok seperti Anda untuk tetap fokus dan termotivasi.",
+            Planner: "Anda adalah master organizer! Detail dan struktur adalah kekuatan Anda. Kemampuan merencanakan timeline, membagi tugas, dan mengantisipasi masalah membuat kelompok lebih efisien. Tanpa Anda, kelompok bisa kacau dan tidak terorganisir.",
+            Executor: "Anda adalah doer yang handal! Ketika ada tugas, Anda langsung action. Konsistensi, ketelitian, dan kemampuan menyelesaikan pekerjaan dengan baik adalah kelebihan Anda. Kelompok bisa mengandalkan Anda untuk eksekusi yang solid.",
+            Supporter: "Anda adalah heart of the team! Kemampuan Anda mendukung, mendengarkan, dan menjaga harmoni membuat lingkungan kerja lebih positif. Anda membuat semua anggota merasa dihargai dan termotivasi untuk memberikan yang terbaik.",
+            Creative: "Anda adalah idea generator! Pikiran kreatif dan inovatif Anda membawa perspektif segar ke dalam kelompok. Anda tidak takut berpikir berbeda dan selalu punya solusi unik untuk setiap masalah. Ide-ide Anda menginspirasi seluruh tim.",
+            Analyzer: "Anda adalah logical thinker! Kemampuan analisis dan pemecahan masalah Anda luar biasa. Anda melihat hal-hal yang orang lain lewatkan dan memberikan solusi berdasarkan data dan logika. Kelompok butuh Anda untuk membuat keputusan yang tepat.",
+            Mediator: "Anda adalah peace maker! Ketika ada konflik, Anda yang menjadi penengah. Kemampuan mendengarkan semua pihak dan menemukan win-win solution adalah kekuatan Anda. Anda menjaga hubungan baik antar anggota tetap harmonis."
+        };
+
+        // Icon untuk setiap role
+        const roleIcons = {
+            Leader: "👑",
+            Planner: "📊",
+            Executor: "⚡",
+            Supporter: "🤝",
+            Creative: "💡",
+            Analyzer: "🔍",
+            Mediator: "☮️"
+        };
+
+        // Warna untuk setiap role
+        const roleColors = {
+            Leader: "#4361ee",
+            Planner: "#06d6a0",
+            Executor: "#ff9e00",
+            Supporter: "#ef476f",
+            Creative: "#7209b7",
+            Analyzer: "#9d4edd",
+            Mediator: "#ff8fab"
+        };
+
+        // Array untuk menyimpan hasil semua peserta
+        let allParticipants = [];
+
+        // Variabel state
+        let currentPage = 'game-page';
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let userName = '';
+        let userRole = '';
+
+        // Elemen DOM website utama
+        const pages = {
+            input: document.getElementById('input-page'),
+            quiz: document.getElementById('quiz-page'),
+            result: document.getElementById('result-page')
+        };
+
+        const userNameInput = document.getElementById('user-name');
+        const startBtn = document.getElementById('start-btn');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const greeting = document.getElementById('greeting');
+        const resultRole = document.getElementById('result-role');
+        const roleDescription = document.getElementById('role-description');
+        const restartBtn = document.getElementById('restart-btn');
+        const showAllBtn = document.getElementById('show-all-btn');
+        const participantsGrid = document.getElementById('participants-grid');
+
+        // Fungsi untuk mengubah halaman
+        function changePage(pageName) {
+            // Sembunyikan semua halaman
+            Object.values(pages).forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Tampilkan halaman yang dipilih
+            if (pages[pageName.split('-')[0]]) {
+                pages[pageName.split('-')[0]].classList.add('active');
+            }
+            currentPage = pageName;
+            
+            // Jika pindah ke halaman quiz, muat pertanyaan
+            if (pageName === 'quiz-page') {
+                loadQuestion();
+                updateProgressBar();
+            }
+            
+            // Jika pindah ke halaman hasil, tampilkan hasil
+            if (pageName === 'result-page') {
+                showResult();
+                updateParticipantsList();
+            }
+        }
+
+        // Fungsi untuk memuat pertanyaan
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            
+            // Update progress text
+            progressText.textContent = `Pertanyaan ${currentQuestion + 1} dari ${quizData.length}`;
+            questionNumber.textContent = currentQuestion + 1;
+            questionText.textContent = question.question;
+            
+            // Kosongkan opsi sebelumnya
+            optionsContainer.innerHTML = '';
+            
+            // Buat opsi jawaban
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${optionLetters[index]}</div>
+                    <div class="option-text">${option.text}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update tombol navigasi
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === quizData.length - 1 ? 'Lihat Hasil Akhir!' : 'Lanjut ➡';
+        }
+
+        // Fungsi untuk memilih opsi
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Hapus kelas selected dari semua opsi
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(option => option.classList.remove('selected'));
+            
+            // Tambahkan kelas selected ke opsi yang dipilih
+            allOptions[optionIndex].classList.add('selected');
+        }
+
+        // Fungsi untuk update progress bar
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestion + 1) / quizData.length) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+        }
+
+        // Fungsi untuk menghitung hasil role
+        function calculateResult() {
+            // Reset skor untuk setiap role
+            const scores = {
+                Leader: 0,
+                Planner: 0,
+                Executor: 0,
+                Supporter: 0,
+                Creative: 0,
+                Analyzer: 0,
+                Mediator: 0
+            };
+            
+            // Hitung skor berdasarkan jawaban
+            userAnswers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== undefined) {
+                    const selectedOption = quizData[questionIndex].options[answerIndex];
+                    scores[selectedOption.role]++;
+                }
+            });
+            
+            // Temukan role dengan skor tertinggi
+            let maxScore = 0;
+            let topRole = 'Leader';
+            
+            for (const [role, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    topRole = role;
+                }
+            }
+            
+            return topRole;
+        }
+
+        // Fungsi untuk membuat efek confetti
+        function createConfetti() {
+            const colors = ['#4361ee', '#06d6a0', '#ff9e00', '#ef476f', '#7209b7', '#9d4edd', '#ff8fab'];
+            const confettiCount = 150;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = Math.random() * 15 + 5 + 'px';
+                confetti.style.height = Math.random() * 15 + 5 + 'px';
+                confetti.style.opacity = Math.random() * 0.5 + 0.5;
+                confetti.style.animation = `confettiRain ${Math.random() * 3 + 2}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                // Hapus confetti setelah animasi selesai
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // Fungsi untuk menampilkan hasil dengan efek kreatif
+        function showResult() {
+            // Hitung role pengguna
+            userRole = calculateResult();
+            
+            // Update elemen hasil
+            greeting.textContent = `Halo, ${userName}!`;
+            
+            // Tambahkan icon ke role
+            resultRole.innerHTML = `<span class="role-icon">${roleIcons[userRole]}</span> ${userRole}`;
+            resultRole.className = `result-role role-${userRole.toLowerCase()}`;
+            roleDescription.textContent = roleDescriptions[userRole];
+            
+            // Tambahkan efek confetti
+            setTimeout(() => {
+                createConfetti();
+            }, 500);
+            
+            // Tambahkan pengguna ke daftar peserta jika belum ada
+            const existingUserIndex = allParticipants.findIndex(p => p.name === userName);
+            if (existingUserIndex === -1) {
+                allParticipants.push({
+                    name: userName,
+                    role: userRole,
+                    icon: roleIcons[userRole]
+                });
+            } else {
+                // Update role jika nama sudah ada
+                allParticipants[existingUserIndex].role = userRole;
+                allParticipants[existingUserIndex].icon = roleIcons[userRole];
+            }
+            
+            // Simpan ke localStorage
+            localStorage.setItem('roleAnalyzerParticipants', JSON.stringify(allParticipants));
+        }
+
+        // Fungsi untuk update daftar peserta
+        function updateParticipantsList() {
+            // Kosongkan daftar sebelumnya
+            participantsGrid.innerHTML = '';
+            
+            // Muat data dari localStorage jika ada
+            const savedParticipants = localStorage.getItem('roleAnalyzerParticipants');
+            if (savedParticipants) {
+                allParticipants = JSON.parse(savedParticipants);
+            }
+            
+            // Tampilkan maksimal 12 peserta terbaru
+            const displayParticipants = allParticipants.slice(-12).reverse();
+            
+            // Jika tidak ada peserta, tampilkan pesan
+            if (displayParticipants.length === 0) {
+                participantsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #6c757d; padding: 40px; font-size: 1.2rem;">Belum ada teman yang mengikuti quiz. Jadilah yang pertama!</p>';
+                return;
+            }
+            
+            // Tambahkan kartu untuk setiap peserta
+            displayParticipants.forEach(participant => {
+                const participantCard = document.createElement('div');
+                participantCard.className = 'participant-card';
+                participantCard.style.borderTopColor = roleColors[participant.role];
+                
+                participantCard.innerHTML = `
+                    <div class="participant-name">${participant.icon || ''} ${participant.name}</div>
+                    <div class="participant-role" style="color: ${roleColors[participant.role]}; background-color: ${roleColors[participant.role]}15; border: 2px solid ${roleColors[participant.role]}30;">
+                        ${participant.role}
+                    </div>
+                `;
+                
+                participantsGrid.appendChild(participantCard);
+            });
+        }
+
+        // Fungsi untuk memulai quiz dari awal
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            changePage('quiz-page');
+        }
+
+        // Event Listeners untuk website utama
+        startBtn.addEventListener('click', () => {
+            if (userNameInput.value.trim() === '') {
+                alert('Woi, jangan lupa isi nama kamu dong! Biar Mawar tau ini hasil siapa 😄');
+                userNameInput.focus();
+                return;
+            }
+            
+            userName = userNameInput.value.trim();
+            changePage('quiz-page');
+        });
+
+        userNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startBtn.click();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+                updateProgressBar();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            // Validasi jika pengguna belum memilih jawaban
+            if (userAnswers[currentQuestion] === undefined) {
+                alert('Eh, pilih dulu jawabannya dong! Jangan di-skip gitu! 😁');
+                return;
+            }
+            
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+                updateProgressBar();
+            } else {
+                changePage('result-page');
+            }
+        });
+
+        restartBtn.addEventListener('click', restartQuiz);
+
+        showAllBtn.addEventListener('click', () => {
+            // Scroll ke daftar peserta
+            document.getElementById('results-list').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+
+        // Inisialisasi: muat data peserta dari localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedParticipants = localStorage.getItem('roleAnalyzerParticipants');
+            if (savedParticipants) {
+                allParticipants = JSON.parse(savedParticipants);
+            }
+            
+            // Tambahkan beberapa contoh peserta jika kosong
+            if (allParticipants.length === 0) {
+                allParticipants = [
+                    { name: "Mawar Cantika", role: "Leader", icon: "👑" },
+                    { name: "Siti Aisyah", role: "Planner", icon: "📊" },
+                    { name: "Budi Santoso", role: "Executor", icon: "⚡" },
+                    { name: "Dewi Anggraini", role: "Supporter", icon: "🤝" },
+                    { name: "Ahmad Fauzi", role: "Creative", icon: "💡" },
+                    { name: "Rizky Pratama", role: "Analyzer", icon: "🔍" },
+                    { name: "Citra Lestari", role: "Mediator", icon: "☮️" }
+                ];
+                localStorage.setItem('roleAnalyzerParticipants', JSON.stringify(allParticipants));
+            }
+            
+            // Fokus ke tombol game saat halaman dimuat
+            clickButton.focus();
+        });
+    </script>
+</body>
+</html>
